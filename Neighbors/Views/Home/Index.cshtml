@@ -1,0 +1,73 @@
+﻿@using System.Text.Json
+@model IEnumerable<Neighbors.Models.Village>
+
+@{
+    ViewData["Title"] = "Qishloqlar grafigi";
+
+    var nodes = new List<object>();
+    var edges = new List<object>();
+
+    foreach (var village in Model)
+    {
+        // Qishloq node
+        nodes.Add(new { id = $"v{village.Id}", label = $"🏡 {village.Name}", shape = "ellipse", color = "#ffcc80" });
+
+        foreach (var house in village.Houses)
+        {
+            // Uy node
+            nodes.Add(new { id = $"h{house.Id}", label = $"🏠 {house.Address}", shape = "box", color = "#90caf9" });
+            edges.Add(new { from = $"v{village.Id}", to = $"h{house.Id}" });
+
+            foreach (var person in house.People)
+            {
+                // Odam node
+                nodes.Add(new { id = $"p{person.Id}", label = $"👤 {person.FullName} ({person.Age})", shape = "circle", color = "#a5d6a7" });
+                edges.Add(new { from = $"h{house.Id}", to = $"p{person.Id}" });
+            }
+        }
+    }
+
+    var nodesJson = JsonSerializer.Serialize(nodes);
+    var edgesJson = JsonSerializer.Serialize(edges);
+}
+
+<h2 style="text-align:center; color:darkgreen;">🌍 Qishloqlar grafigi</h2>
+
+<script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+<div id="network" style="width:100%; height:600px; border:1px solid lightgray; border-radius:10px;"></div>
+
+<script>
+    var nodes = new vis.DataSet(@Html.Raw(nodesJson));
+    var edges = new vis.DataSet(@Html.Raw(edgesJson));
+
+    var container = document.getElementById('network');
+    var data = { nodes: nodes, edges: edges };
+
+    var options = {
+        physics: {
+            enabled: true,
+            barnesHut: {
+                gravitationalConstant: -4000,
+                centralGravity: 0.2,
+                springLength: 150,
+                springConstant: 0.05
+            }
+        },
+        nodes: {
+            borderWidth: 2,
+            shadow: true
+        },
+        edges: {
+            color: { color: '#999' },
+            smooth: true
+        },
+        interaction: {
+            dragNodes: true,
+            dragView: true,
+            zoomView: true
+        }
+    };
+
+    new vis.Network(container, data, options);
+</script>
