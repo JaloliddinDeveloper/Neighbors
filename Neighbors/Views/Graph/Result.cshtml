@@ -1,0 +1,165 @@
+﻿@{
+    Layout = null;
+
+    // Agar controller hech narsa yubormagan bo‘lsa, test uchun mock graph beramiz
+    var text = ViewData["Text"] as string ?? @"
+Nodes:
+  1 - alice
+  2 - bob
+  3 - carol
+  4 - dave
+
+Edges:
+  1 -> 2
+  2 -> 3
+  1 -> 4
+  4 -> 3
+";
+}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8" />
+    <title>Graf natijasi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        h3 {
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        #graph {
+            width: 100%;
+            height: 600px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: #fff;
+            margin-bottom: 1rem;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: bold;
+            margin-bottom: 2rem;
+        }
+
+            .back-link:hover {
+                text-decoration: underline;
+            }
+
+        pre {
+            margin-top: 2rem;
+            text-align: left;
+            background: #fff;
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <h3>Graf natijasi</h3>
+
+    <div id="graph"></div>
+
+    <a href="/Graph/Index" class="back-link">⬅ Orqaga</a>
+
+    <pre>@text</pre>
+
+    <script>
+        (function () {
+            // Razor -> JS stringda ishlashi uchun satrlarni encode qilamiz
+            const raw = `@Html.Raw(text.Replace("`", "\\`"))`;
+
+            const nodes = [];
+            const edges = [];
+
+            const lines = raw.split(/\r?\n/);
+
+            let readingNodes = false;
+            let readingEdges = false;
+
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+
+                if (line.startsWith("Nodes:")) {
+                    readingNodes = true;
+                    readingEdges = false;
+                    continue;
+                }
+                if (line.startsWith("Edges:")) {
+                    readingEdges = true;
+                    readingNodes = false;
+                    continue;
+                }
+
+                if (readingNodes) {
+                    // format: "1 - alice"
+                    const parts = line.split("-");
+                    if (parts.length === 2) {
+                        const id = parts[0].trim();
+                        const label = parts[1].trim();
+                        nodes.push({
+                            id: id,
+                            label: label,
+                            shape: "circle",
+                            color: "#2563eb",
+                            font: { color: "#fff", bold: true }
+                        });
+                    }
+                }
+
+                if (readingEdges) {
+                    // format: "1 -> 2"
+                    const parts = line.split("->");
+                    if (parts.length === 2) {
+                        const from = parts[0].trim();
+                        const to = parts[1].trim();
+                        edges.push({
+                            from: from,
+                            to: to,
+                            arrows: "to",
+                            color: { color: "#1f2937" }
+                        });
+                    }
+                }
+            }
+
+            const container = document.getElementById('graph');
+            const data = {
+                nodes: new vis.DataSet(nodes),
+                edges: new vis.DataSet(edges)
+            };
+            const options = {
+                physics: {
+                    enabled: true,
+                    solver: "forceAtlas2Based"
+                },
+                nodes: {
+                    borderWidth: 2,
+                    size: 30
+                },
+                edges: {
+                    smooth: true
+                }
+            };
+            new vis.Network(container, data, options);
+        })();
+    </script>
+</body>
+</html>

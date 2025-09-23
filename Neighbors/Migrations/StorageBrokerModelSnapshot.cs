@@ -21,7 +21,7 @@ namespace Neighbors.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Neighbors.Models.House", b =>
+            modelBuilder.Entity("Neighbors.Models.Follow", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -29,20 +29,22 @@ namespace Neighbors.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Address")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("FollowerId")
+                        .HasColumnType("int");
 
-                    b.Property<int>("VillageId")
+                    b.Property<int>("FollowingId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("VillageId");
+                    b.HasIndex("FollowerId");
 
-                    b.ToTable("Houses");
+                    b.HasIndex("FollowingId");
+
+                    b.ToTable("Follows");
                 });
 
-            modelBuilder.Entity("Neighbors.Models.Person", b =>
+            modelBuilder.Entity("Neighbors.Models.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -50,68 +52,42 @@ namespace Neighbors.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("Age")
-                        .HasColumnType("int");
-
-                    b.Property<string>("FullName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("HouseId")
-                        .HasColumnType("int");
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("HouseId");
+                    b.HasIndex("Username")
+                        .IsUnique();
 
-                    b.ToTable("People");
+                    b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Neighbors.Models.Village", b =>
+            modelBuilder.Entity("Neighbors.Models.Follow", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Villages");
-                });
-
-            modelBuilder.Entity("Neighbors.Models.House", b =>
-                {
-                    b.HasOne("Neighbors.Models.Village", "Village")
-                        .WithMany("Houses")
-                        .HasForeignKey("VillageId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("Neighbors.Models.User", "Follower")
+                        .WithMany("Following")
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Village");
-                });
-
-            modelBuilder.Entity("Neighbors.Models.Person", b =>
-                {
-                    b.HasOne("Neighbors.Models.House", "House")
-                        .WithMany("People")
-                        .HasForeignKey("HouseId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                    b.HasOne("Neighbors.Models.User", "Following")
+                        .WithMany("Followers")
+                        .HasForeignKey("FollowingId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("House");
+                    b.Navigation("Follower");
+
+                    b.Navigation("Following");
                 });
 
-            modelBuilder.Entity("Neighbors.Models.House", b =>
+            modelBuilder.Entity("Neighbors.Models.User", b =>
                 {
-                    b.Navigation("People");
-                });
+                    b.Navigation("Followers");
 
-            modelBuilder.Entity("Neighbors.Models.Village", b =>
-                {
-                    b.Navigation("Houses");
+                    b.Navigation("Following");
                 });
 #pragma warning restore 612, 618
         }
