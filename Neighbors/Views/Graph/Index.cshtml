@@ -1,0 +1,94 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8" />
+    <title>Grafni ko'rsatish</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: #fff;
+            padding: 2rem 3rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h3 {
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            color: #374151;
+            text-align: left;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+            input[type="text"]:focus {
+                border-color: #2563eb;
+                outline: none;
+            }
+
+        button {
+            margin-top: 1rem;
+            width: 100%;
+            background: #2563eb;
+            color: #fff;
+            font-size: 1rem;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+            button:hover {
+                background: #1e40af;
+            }
+
+        p {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h3>Grafni ko'rsatish</h3>
+        <form method="post" action="/Graph/Result">
+            <label>Username:</label>
+            <input type="text" name="username" placeholder="Masalan: alice" />
+            <button type="submit">Ko'rsat</button>
+        </form>
+        <p>Masalan: alice, bob, carol, dave, eva</p>
+    </div>
+</body>
+</html>
